@@ -46,7 +46,7 @@ impl Line {
 
         client::post("https://api.line.me/v2/bot/message/push")
             .token(token)
-            .json(&json!({
+            .json(json!({
                 "to": user_id,
                 "messages": [{ "type": "text", "text": message.text }],
             }))

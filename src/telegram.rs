@@ -50,7 +50,7 @@ impl Telegram {
 
         client::post(format!("https://api.telegram.org/bot{token}/sendMessage"))
             .redact_url()
-            .json(&json!({
+            .json(json!({
                 "chat_id": chat_id,
                 "text": message.text,
                 "parse_mode": message.parse_mode,
