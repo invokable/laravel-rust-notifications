@@ -1,4 +1,4 @@
-# laravel-rust-notifications
+# laravel-rust-notify
 
 Additional notification channels for [Laravel for Rust](https://laravel.com/rust),
 in one crate. Laravel ships mail, SMS, and Slack; this package adds the rest.
@@ -12,13 +12,13 @@ in one crate. Laravel ships mail, SMS, and Slack; this package adds the rest.
 ## Installation
 
 ```shell
-cargo add laravel-rust-notifications
+cargo add laravel-rust-notify
 ```
 
 Only compile the channels you use:
 
 ```shell
-cargo add laravel-rust-notifications --no-default-features --features line
+cargo add laravel-rust-notify --no-default-features --features line
 ```
 
 Register the service provider in `src/app.rs` so configuration sections
@@ -26,7 +26,7 @@ load from the environment:
 
 ```rust
 use laravel::Application;
-use laravel_rust_notifications::NotificationsServiceProvider;
+use laravel_rust_notify::NotificationsServiceProvider;
 
 Application::configure()
     .with_providers(|providers| {
@@ -42,7 +42,7 @@ Add a `#[via(..)]` method to the notification, and implement
 ```rust
 use laravel::notification;
 use laravel::notification::Receives;
-use laravel_rust_notifications::{Discord, DiscordMessage, Line, LineMessage};
+use laravel_rust_notify::{Discord, DiscordMessage, Line, LineMessage};
 
 #[notification]
 impl InvoicePaid {

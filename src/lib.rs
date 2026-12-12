@@ -9,7 +9,7 @@
 //!
 //! ```ignore
 //! use laravel::Application;
-//! use laravel_rust_notifications::NotificationsServiceProvider;
+//! use laravel_rust_notify::NotificationsServiceProvider;
 //!
 //! Application::configure()
 //!     .with_providers(|providers| {
@@ -24,7 +24,7 @@
 //!
 //! ```ignore
 //! use laravel::notification;
-//! use laravel_rust_notifications::{Discord, DiscordMessage};
+//! use laravel_rust_notify::{Discord, DiscordMessage};
 //!
 //! #[notification]
 //! impl InvoicePaid {

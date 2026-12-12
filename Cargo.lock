@@ -1464,7 +1464,7 @@ dependencies = [
  "laravel-rust-http",
  "laravel-rust-http-macros",
  "laravel-rust-macros",
- "laravel-rust-notifications 0.3.0",
+ "laravel-rust-notifications",
  "laravel-rust-queue",
  "laravel-rust-queue-macros",
  "laravel-rust-redis",
@@ -1796,15 +1796,6 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-notifications"
-version = "0.1.0"
-dependencies = [
- "laravel-rust",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "laravel-rust-notifications"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "278f5d2bc97e2e0544cb92b3af89384b207a158205b45921ddcffc58c3e2103c"
@@ -1829,6 +1820,15 @@ dependencies = [
  "tokio",
  "tracing",
  "url",
+]
+
+[[package]]
+name = "laravel-rust-notify"
+version = "0.1.0"
+dependencies = [
+ "laravel-rust",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

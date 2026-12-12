@@ -1,5 +1,5 @@
 [package]
-name = "laravel-rust-notifications"
+name = "laravel-rust-notify"
 version = "0.1.0"
 edition = "2024"
 description = "Additional notification channels (Discord, LINE, Telegram, ...) for Laravel for Rust."
