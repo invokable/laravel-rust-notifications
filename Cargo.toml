@@ -7,6 +7,9 @@ license = "MIT"
 repository = "https://github.com/invokable/laravel-rust-notify"
 keywords = ["laravel", "notifications", "discord", "line", "telegram"]
 categories = ["web-programming"]
+exclude = [
+    ".github/*",
+]
 
 [features]
 default = ["discord", "line", "telegram"]
