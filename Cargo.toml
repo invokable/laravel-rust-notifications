@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "Additional notification channels (Discord, LINE, Telegram, ...) for Laravel for Rust."
 license = "MIT"
-repository = "https://github.com/invokable/laravel-rust-notifications"
+repository = "https://github.com/invokable/laravel-rust-notify"
 keywords = ["laravel", "notifications", "discord", "line", "telegram"]
 categories = ["web-programming"]
 
