@@ -210,26 +210,52 @@ impl Discord {
             ));
         }
 
-        // Components v2 raises the content limit from 2,000 to 4,000.
-        let components_v2 = message
-            .options
-            .get("flags")
-            .and_then(Value::as_u64)
-            .is_some_and(|flags| flags & (1 << 15) != 0);
-        let limit = if components_v2 { 4000 } else { 2000 };
+        // Validate the final payload, so options overriding content or
+        // components are checked too. The top-level content limit is
+        // always 2,000; Components v2 instead caps the total content of
+        // all Text Display components at 4,000.
+        let payload = message.payload();
 
-        if message
-            .content
-            .as_deref()
-            .is_some_and(|content| content.chars().count() > limit)
+        if payload
+            .get("content")
+            .and_then(Value::as_str)
+            .is_some_and(|content| content.chars().count() > 2000)
         {
             return Err(laravel::abort_with(
                 500,
-                format!("a Discord message holds at most {limit} characters"),
+                "a Discord message holds at most 2000 characters",
+            ));
+        }
+
+        if let Some(components) = payload.get("components")
+            && text_display_length(components) > 4000
+        {
+            return Err(laravel::abort_with(
+                500,
+                "Text Display components hold at most 4000 characters in total",
             ));
         }
 
         Ok(())
+    }
+}
+
+/// Total characters across every Text Display component (type 10),
+/// including ones nested in containers and sections.
+fn text_display_length(value: &Value) -> usize {
+    match value {
+        Value::Array(items) => items.iter().map(text_display_length).sum(),
+        Value::Object(map) => {
+            let own = if map.get("type").and_then(Value::as_u64) == Some(10) {
+                map.get("content")
+                    .and_then(Value::as_str)
+                    .map_or(0, |content| content.chars().count())
+            } else {
+                0
+            };
+            own + map.values().map(text_display_length).sum::<usize>()
+        }
+        _ => 0,
     }
 }
 
@@ -245,12 +271,35 @@ mod tests {
     }
 
     #[test]
-    fn check_allows_4000_characters_with_components_v2() {
+    fn check_caps_text_display_total_at_4000() {
         let long = "a".repeat(4000);
-        let message = DiscordMessage::new(long.clone()).with(json!({ "flags": 1 << 15 }));
+        let message = DiscordMessage::create().with(json!({
+            "flags": 1 << 15,
+            "components": [{ "type": 10, "content": long }],
+        }));
         assert!(Discord::check(&message).is_ok());
 
-        let message = DiscordMessage::new(format!("{long}a")).with(json!({ "flags": 1 << 15 }));
+        // Nested in a container, and summed across components.
+        let message = DiscordMessage::create().with(json!({
+            "flags": 1 << 15,
+            "components": [{
+                "type": 17,
+                "components": [
+                    { "type": 10, "content": "a".repeat(2000) },
+                    { "type": 10, "content": "a".repeat(2001) },
+                ],
+            }],
+        }));
+        assert!(Discord::check(&message).is_err());
+    }
+
+    #[test]
+    fn check_keeps_content_limit_with_components_v2() {
+        let message = DiscordMessage::new("a".repeat(2001)).with(json!({ "flags": 1 << 15 }));
+        assert!(Discord::check(&message).is_err());
+
+        // Options overriding content are checked as the final payload.
+        let message = DiscordMessage::new("hello").with(json!({ "content": "a".repeat(2001) }));
         assert!(Discord::check(&message).is_err());
     }
 
