@@ -43,7 +43,7 @@ mod line;
 mod telegram;
 
 #[cfg(feature = "discord")]
-pub use discord::{Discord, DiscordMessage};
+pub use discord::{Discord, DiscordAttachment, DiscordMessage};
 #[cfg(feature = "line")]
 pub use line::{Line, LineConfig, LineMessage};
 #[cfg(feature = "telegram")]
