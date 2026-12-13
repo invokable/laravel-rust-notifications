@@ -75,6 +75,25 @@ per recipient with the `channels` method, queue like built-in channels,
 and are recorded by `notification::fake()` — see the
 [notifications guide](https://github.com/laravel/rust-framework/blob/0.x/docs/notifications.md).
 
+Discord messages can carry embeds and file attachments, and arbitrary
+webhook options through `with` — Components v2 needs the `flags` option
+(`1 << 15`) alongside `components`:
+
+```rust
+use laravel_rust_notify::{DiscordAttachment, DiscordMessage};
+
+DiscordMessage::create().with(serde_json::json!({
+    "flags": 1 << 15,
+    "components": [
+        { "type": 10, "content": "**AI Credits**: 1234" },
+    ],
+}))
+
+DiscordMessage::new("see attached")
+    .embed(serde_json::json!({ "title": "Report" }))
+    .file(DiscordAttachment::new(csv_bytes, "report.csv"))
+```
+
 ## License
 
 MIT
