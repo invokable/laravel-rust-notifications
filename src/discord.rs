@@ -210,14 +210,22 @@ impl Discord {
             ));
         }
 
+        // Components v2 raises the content limit from 2,000 to 4,000.
+        let components_v2 = message
+            .options
+            .get("flags")
+            .and_then(Value::as_u64)
+            .is_some_and(|flags| flags & (1 << 15) != 0);
+        let limit = if components_v2 { 4000 } else { 2000 };
+
         if message
             .content
             .as_deref()
-            .is_some_and(|content| content.chars().count() > 2000)
+            .is_some_and(|content| content.chars().count() > limit)
         {
             return Err(laravel::abort_with(
                 500,
-                "a Discord message holds at most 2,000 characters",
+                format!("a Discord message holds at most {limit} characters"),
             ));
         }
 
@@ -234,6 +242,16 @@ mod tests {
         assert!(Discord::check(&DiscordMessage::new("hello")).is_ok());
         assert!(Discord::check(&DiscordMessage::new("a".repeat(2000))).is_ok());
         assert!(Discord::check(&DiscordMessage::new("a".repeat(2001))).is_err());
+    }
+
+    #[test]
+    fn check_allows_4000_characters_with_components_v2() {
+        let long = "a".repeat(4000);
+        let message = DiscordMessage::new(long.clone()).with(json!({ "flags": 1 << 15 }));
+        assert!(Discord::check(&message).is_ok());
+
+        let message = DiscordMessage::new(format!("{long}a")).with(json!({ "flags": 1 << 15 }));
+        assert!(Discord::check(&message).is_err());
     }
 
     #[test]
